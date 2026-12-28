@@ -41,6 +41,8 @@ export default class HighlightElement {
 
     this.infoElem = document.createElement('div');
     this.infoElem.className = 'overlay-info';
+    // the overlay is left-to-right, the information text keeps its own direction
+    this.infoElem.dir = 'auto';
     this.overlayElem.appendChild(this.infoElem);
 
     this.hiddenElem = document.createElement('div');
@@ -187,10 +189,18 @@ export default class HighlightElement {
       this.infoElem.style.display = 'inline-block';
       this.infoElem.textContent   = info;
 
-      const infoElemOffsetLeft = -1 * (borderWidth + 2 * shadowWidth);
+      let infoElemOffsetLeft = -1 * (borderWidth + 2 * shadowWidth);
       this.infoElem.style.left = infoElemOffsetLeft + 'px';
 
-      const infoElemRect    = this.infoElem.getBoundingClientRect();
+      let infoElemRect    = this.infoElem.getBoundingClientRect();
+
+      // On right-to-left pages show the information at the right side
+      if (getComputedStyle(this.overlayElem.parentNode).direction === 'rtl') {
+        const overlayRect = this.overlayElem.getBoundingClientRect();
+        infoElemOffsetLeft += (overlayRect.left + overlayRect.right) - (infoElemRect.left + infoElemRect.right);
+        this.infoElem.style.left = infoElemOffsetLeft + 'px';
+        infoElemRect = this.infoElem.getBoundingClientRect();
+      }
 
       // Is info displayed above or below the highlighted element
       if (adjRect.top >= infoElemRect.height) {

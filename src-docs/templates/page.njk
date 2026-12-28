@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-us">
+<html lang="{{ lang or 'en-us' }}"{% if dir %} dir="{{ dir }}"{% endif %}>
   <head>
     {% include "./head.njk" %}
   </head>

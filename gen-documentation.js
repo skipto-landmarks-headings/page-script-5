@@ -227,6 +227,14 @@ const testPages = [
     filename: 'test-header-size.html',
     description: 'Testing if the dimensional size (e.g. height and width) of headings effects which headings screen readers will include in lists and header navigation',
     config: `headings: h1 h2 h3 h4 h5 h6`
+  },
+  { content: 'example/content-test.njk',
+    link: 'Right-to-left',
+    title: 'Right-to-left page',
+    filename: 'test-rtl.html',
+    description: 'The page uses dir="rtl". The button is positioned from the right side of the window (positionStart), the hide button is on its left side, menu items are right aligned and the left and right arrow keys are mirrored.',
+    config: `positionStart: 10%`,
+    dir: 'rtl'
   }
 ];
 
@@ -421,7 +429,7 @@ function createPage(page, mainNav, dropdownName='', dropdownPages=false, subPage
 
     const desc   = page.description ? page.description : '';
     let config = page.config ? page.config : 'colorTheme:skipto';
-    if (!config.includes('positionLeft')) {
+    if (!config.includes('positionLeft') && !config.includes('positionStart')) {
       config += config ? ';positionLeft: 30%' : 'positionLeft: 30%';
     }
 
@@ -431,10 +439,12 @@ function createPage(page, mainNav, dropdownName='', dropdownPages=false, subPage
         content: page.content,
         extensionName: extensionName,
         description: desc,
+        dir: page.dir,
         dropdownName: dropdownName,
         dropdownPages: dropdownPages,
         issuesURL: issuesURL,
         issuesEmail: issuesEmail,
+        lang: page.lang,
         navigation: mainNav,
         projectName: projectName,
         repositoryURL: repositoryURL,

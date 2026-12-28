@@ -32,6 +32,7 @@ cssStyleTemplate.textContent = `
   --skipto-font-family: 'inherit';
   --skipto-font-size: 'inherit';
   --skipto-position-left: '46%';
+  --skipto-position-start: '46%';
 
   --skipto-button-text-color: '#13294b';
   --skipto-button-text-dark-color: '#ffffff';
@@ -103,8 +104,14 @@ cssStyleTemplate.textContent = `
 
 .menu-button {
   position: fixed;
-  left: var(--skipto-position-left);
+  inset-inline-start: var(--skipto-position-start);
   z-index: var(--skipto-z-index-1) !important;
+}
+
+/* positionLeft is measured from the left side in both directions */
+.container[data-position="left"] .menu-button {
+  inset-inline-start: auto;
+  left: var(--skipto-position-left);
 }
 
 .menu-button button.open {
@@ -152,7 +159,9 @@ cssStyleTemplate.textContent = `
   background-color: light-dark(var(--skipto-button-background-color), var(--skipto-button-background-dark-color));
   border-style: solid;
   border-width: 1px 1px 1px 1px;
-  border-radius: 0px 6px 6px 0px;
+  border-radius: 0;
+  border-start-end-radius: 6px;
+  border-end-end-radius: 6px;
   border-color: light-dark(var(--skipto-button-background-color), var(--skipto-button-background-dark-color));
   outline: none;
 }
@@ -162,7 +171,7 @@ cssStyleTemplate.textContent = `
   padding: 0;
   position: relative;
   top: 0px;
-  left: -2px;
+  inset-inline-start: -2px;
 }
 
 .menu-button button.hide line {
@@ -305,12 +314,12 @@ cssStyleTemplate.textContent = `
 }
 
 .menu-button [role="menuitem"] .level {
-  text-align: right;
-  padding-right: 4px;
+  text-align: end;
+  padding-inline-end: 4px;
 }
 
 .menu-button [role="menuitem"] .label {
-  text-align: left;
+  text-align: start;
   margin: 0;
   padding: 0;
   overflow: hidden;
@@ -393,7 +402,7 @@ cssStyleTemplate.textContent = `
 .menu-button.popup:hover {
   transform: translateY(0);
   display: block;
-  transition: left 1s ease;
+  transition: left 1s ease, right 1s ease;
   z-index: var(--skipto-z-index-1) !important;
 }
 
@@ -516,18 +525,18 @@ dialog .content table {
 dialog .content caption {
   margin: 0;
   padding: 0;
-  padding-left: 0.25em;
-  text-align: left;
+  padding-inline-start: 0.25em;
+  text-align: start;
   font-weight: bold;
 }
 
 dialog .content th {
   margin: 0;
   padding: 0;
-  padding-left: 0.25em;
+  padding-inline-start: 0.25em;
   padding-top: 0.125em;
   padding-bottom: 0.125em;
-  text-align: left;
+  text-align: start;
   font-weight: bold;
   font-size: 11pt;
   border-bottom-width: 1px;
@@ -542,16 +551,16 @@ dialog .content td.desc {
   padding-right: 0.25em;
   padding-top: 0.125em;
   padding-bottom: 0.125em;
-  text-align: left;
+  text-align: start;
 }
 
 dialog .content th.shortcut {
-  text-align: left;
+  text-align: start;
   width: 3em;
 }
 
 dialog .content th.desc {
-  text-align: left;
+  text-align: start;
   width: 12em;
 }
 
@@ -560,8 +569,8 @@ dialog .content table tr:nth-child(even) {
 }
 
 dialog .buttons {
-  float: right;
-  margin-right: 0.5em;
+  float: inline-end;
+  margin-inline-end: 0.5em;
   margin-bottom: 0.5em;
 }
 
@@ -670,6 +679,8 @@ dialog button:hover {
   box-sizing: border-box;
   pointer-events:none;
   z-index: var(--skipto-z-index-highlight);
+  /* positioned with the physical coordinates of the highlighted element */
+  direction: ltr;
 }
 
 #${HIGHLIGHT_ID} .overlay-border {
@@ -711,7 +722,7 @@ dialog button:hover {
   margin: 0;
   padding: 2px;
   position: relative;
-  text-align: left;
+  text-align: start;
   font-size: $fontSize;
   font-family: $fontFamily;
   border: var(--skipto-highlight-border-width) solid light-dark($menuBackgroundColor, $menuBackgroundDarkColor);
@@ -892,7 +903,15 @@ function updateCSS (containerNode, config, useURLTheme=false) {
   updateStyle(containerNode, '--skipto-font-family', config.fontFamily, theme.fontFamily, d.fontFamily);
   updateStyle(containerNode, '--skipto-font-size',   config.fontSize,   theme.fontSize,   d.fontSize);
 
-  updateStyle(containerNode, '--skipto-position-left',      config.positionLeft,     theme.positionLeft,     d.positionLeft);
+  // positionLeft is measured from the left side, positionStart from the start side
+  if ((typeof config.positionLeft === 'string') && config.positionLeft) {
+    containerNode.setAttribute('data-position', 'left');
+    containerNode.style.setProperty('--skipto-position-left', config.positionLeft);
+  }
+  else {
+    containerNode.removeAttribute('data-position');
+    updateStyle(containerNode, '--skipto-position-start', config.positionStart, theme.positionLeft, d.positionLeft);
+  }
 
   updateStyle(containerNode, '--skipto-menu-text-color',            config.menuTextColor,           theme.menuTextColor,           d.menuTextColor);
   updateStyle(containerNode, '--skipto-menu-text-dark-color',       config.menuTextDarkColor,       theme.menuTextDarkColor,       d.menuTextDarkColor);
