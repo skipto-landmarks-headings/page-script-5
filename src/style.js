@@ -726,6 +726,9 @@ dialog button:hover {
   margin: 0;
   padding: 2px;
   position: relative;
+  width: max-content;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
   text-align: left;
   font-size: $fontSize;
   font-family: $fontFamily;
