@@ -281,6 +281,18 @@ export default class HighlightElement {
       adjRect.top = this.offset;
     }
 
+    // a highlight past the viewport adds a horizontal scrollbar
+    const borderSize = borderWidth + shadowWidth;
+    const minLeft  = window.scrollX + borderSize;
+    const maxRight = window.scrollX + document.documentElement.clientWidth - borderSize;
+    if (adjRect.left < minLeft) {
+      adjRect.width -= minLeft - adjRect.left;
+      adjRect.left = minLeft;
+    }
+    if ((adjRect.left + adjRect.width) > maxRight) {
+      adjRect.width = maxRight - adjRect.left;
+    }
+
     return adjRect;
   }
 

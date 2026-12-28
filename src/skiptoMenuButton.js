@@ -389,7 +389,7 @@ export default class SkiptoMenuButton {
       this.hideButtonNode.addEventListener('click', this.handleHideButtonClick.bind(this));
 
       addEventListener("resize", () => {
-        this.positionHideButton();
+        this.keepInViewport();
       });
 
       // Create menu container
@@ -479,6 +479,37 @@ export default class SkiptoMenuButton {
         this.hideButtonNode.style.left = left + 'px';
         this.hideButtonNode.style.top  = top + 'px';
      }
+
+    /*
+     * @method keepInViewport
+     *
+     * @desc Shifts the menu button so the button, the hide button and the
+     *       open menu stay inside the viewport; translate leaves the configured
+     *       position and the popup transform untouched
+     */
+    keepInViewport() {
+      const viewportWidth = document.documentElement.clientWidth;
+      const hideWidth = this.hideButtonNode.getBoundingClientRect().width;
+      this.containerNode.style.setProperty('--skipto-viewport-width', viewportWidth + 'px');
+      this.containerNode.style.setProperty('--skipto-hide-button-width', hideWidth + 'px');
+      this.positionHideButton();
+
+      this.menuButtonNode.style.translate = '';
+      const menuButtonRect = this.menuButtonNode.getBoundingClientRect();
+      const hideRect = this.hideButtonNode.getBoundingClientRect();
+      const leftEdge  = hideRect.width ? Math.min(menuButtonRect.left, hideRect.left) : menuButtonRect.left;
+      const rightEdge = hideRect.width ? Math.max(menuButtonRect.right, hideRect.right) : menuButtonRect.right;
+      let shift = 0;
+      if (rightEdge > viewportWidth) {
+        shift = viewportWidth - rightEdge;
+      }
+      if ((leftEdge + shift) < 0) {
+        shift = -leftEdge;
+      }
+      if (shift) {
+        this.menuButtonNode.style.translate = shift + 'px 0';
+      }
+    }
 
     /*
      * @method setFocusToButton
@@ -1068,16 +1099,7 @@ export default class SkiptoMenuButton {
       this.headingGroupNode.style.maxHeight = h + 'px';
       this.renderMenu(this.config, this.skipToId);
       this.menuNode.style.display = 'block';
-
-      // make sure menu is on screen and not clipped in the right edge of the window
-      const buttonRect = this.buttonNode.getBoundingClientRect();
-      const menuRect = this.menuNode.getBoundingClientRect();
-      const diff = window.innerWidth - buttonRect.left - menuRect.width;
-      if (diff < 0) {
-        if (window.innerWidth < menuRect.width) {
-          this.menuNode.style.left = '0px';
-        }
-      }
+      this.keepInViewport();
 
       this.menuNode.removeAttribute('aria-busy');
       this.buttonNode.setAttribute('aria-expanded', 'true');
@@ -1099,6 +1121,7 @@ export default class SkiptoMenuButton {
       if (this.isOpen()) {
         this.buttonNode.setAttribute('aria-expanded', 'false');
         this.menuNode.style.display = 'none';
+        this.keepInViewport();
         this.highlightElement.removeHighlight();
         this.buttonNode.classList.remove('menu');
         if (moveFocusToButton) {
@@ -1333,11 +1356,11 @@ export default class SkiptoMenuButton {
     }
 
     handleButtonFocus() {
-      this.positionHideButton();
+      this.keepInViewport();
     }
 
     handleButtonBlur() {
-      this.positionHideButton();
+      this.keepInViewport();
     }
 
     handleHideButtonClick(event) {
