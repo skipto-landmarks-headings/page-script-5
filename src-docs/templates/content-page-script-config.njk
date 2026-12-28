@@ -297,6 +297,8 @@
 
             <p>The text labels and messages can be updated through configuration to local language requirements.</p>
 
+            <p>SkipTo.js includes translations for Arabic (<code>ar</code>), Chinese Simplified (<code>zh-Hans</code>, <code>zh-CN</code>), French (<code>fr</code>), German (<code>de</code>), Italian (<code>it</code>), Japanese (<code>ja</code>), Portuguese (<code>pt</code>, <code>pt-BR</code>), Russian (<code>ru</code>) and Spanish (<code>es</code>). The language is taken from the <code>lang</code> attribute of the <code>html</code> element, and any label or message set through configuration takes precedence over the translation.</p>
+
             <h3 id="button-labeling">Button Labeling</h3>
 
             <p>The labels and messages can be localized for specific languages or reflect user preferences.</p>
@@ -496,8 +498,8 @@
                   </tr>
                   <tr>
                      <td style="text-align: left"><code>aboutVersion</code></td>
-                     <td style="text-align: left">‘Version ${this.version}’</td>
-                     <td style="text-align: left">Version number.</td>
+                     <td style="text-align: left">‘Version %v’</td>
+                     <td style="text-align: left">Version number, <code>%v</code> is replaced by the version number of SkipTo.js.</td>
                   </tr>
                   <tr>
                      <td style="text-align: left"><code>aboutCopyright</code></td>
@@ -686,6 +688,11 @@
                      <td style="text-align: left"><code>msgRegionIsHidden</code></td>
                      <td style="text-align: left">'Region is hidden'</td>
                      <td style="text-align: left">Message when regions are hidden on the page.</td>
+                  </tr>
+                  <tr>
+                     <td style="text-align: left"><code>msgElementIsHidden</code></td>
+                     <td style="text-align: left">'Element is hidden'</td>
+                     <td style="text-align: left">Message when an element is hidden on the page.</td>
                   </tr>
                   <tr>
                      <td style="text-align: left"><code>msgMainRegions</code></td>
