@@ -95,7 +95,7 @@ export default class SkipToContent5113 extends HTMLElement {
       aboutSupported: 'true',
       aboutInfoLabel: `About SkipTo.js`,
       aboutHappy: `Happy Skipping!`,
-      aboutVersion: `Version ${VERSION}`,
+      aboutVersion: 'Version %v', // %v is replaced by the version number
       aboutCopyright: 'BSD License, Copyright 2021-2026',
       aboutDescLabel: 'Purpose',
       aboutDesc: 'SkipTo.js is a free and open source utility to support the WCAG 2.4.1 Bypass Block requirement.  ',
@@ -131,7 +131,7 @@ export default class SkipToContent5113 extends HTMLElement {
 
       // Messages for navigation
 
-      msgElementHidden: 'Element is hidden',
+      msgElementIsHidden: 'Element is hidden',
       msgMessageLabel: 'SkipTo.js Message',
 
       msgNoMoreRegions: 'No more regions',

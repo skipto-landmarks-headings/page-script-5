@@ -6,6 +6,7 @@ import DebugLogging  from './debug.js';
 import {
   SHORTCUTS_DIALOG_ID,
   ABOUT_DIALOG_ID,
+  VERSION,
   MORE_ABOUT_INFO_URL,
   MORE_SHORTCUT_INFO_URL
 } from './constants.js';
@@ -195,10 +196,10 @@ function addAboutContentElems (contentElem, config) {
   const divPrivacyElem = createElem('div', config.aboutPrivacy, 'privacy');
   contentElem.appendChild(divPrivacyElem);
 
-  const divHappyElem = createElem('div', config.happySkipping, 'happy');
+  const divHappyElem = createElem('div', config.aboutHappy, 'happy');
   contentElem.appendChild(divHappyElem);
 
-  const divVersionElem = createElem('div', config.aboutVersion, 'version');
+  const divVersionElem = createElem('div', config.aboutVersion.replace('%v', VERSION), 'version');
   contentElem.appendChild(divVersionElem);
 
   const divCopyrightElem = createElem('div', config.aboutCopyright, 'copyright');

@@ -79,7 +79,7 @@ export default class HighlightElement {
                             'Region is hidden';
 
     this.msgElementIsHidden = typeof config.msgElementIsHidden === 'string' ?
-                            config.msgElemenIsHidden :
+                            config.msgElementIsHidden :
                             'Element is hidden';
 
     [this.borderWidth, this.shadowWidth, this.offset, this.fontSize] = getHighlightInfo(config.highlightBorderSize);
