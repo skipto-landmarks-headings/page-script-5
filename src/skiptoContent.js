@@ -18,6 +18,10 @@ import {
   monitorKeyboardFocus
 } from './shortcuts.js';
 
+import {
+  getTranslation
+} from './translations.js';
+
 /* constants */
 const debug = new DebugLogging('skiptoContent', false);
 debug.flag = false;
@@ -202,6 +206,9 @@ export default class SkipToContent5113 extends HTMLElement {
       zIndex: '',
       zHighlight: ''
     };
+
+    // Labels and messages in the language of the page, if translated
+    Object.assign(this.config, getTranslation(document.documentElement.lang));
   }
 
   static get observedAttributes() {
