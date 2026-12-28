@@ -221,13 +221,6 @@ const testPages = [
     description: 'Uses custom elements to render headings and landmarks.',
     test: `slotted`
   },
-  { content: 'example/content-header-size.njk',
-    title: 'Header Size',
-    title: 'Header Size',
-    filename: 'test-header-size.html',
-    description: 'Testing if the dimensional size (e.g. height and width) of headings effects which headings screen readers will include in lists and header navigation',
-    config: `headings: h1 h2 h3 h4 h5 h6`
-  },
   { content: 'example/content-test.njk',
     link: 'Right-to-left',
     title: 'Right-to-left page',
@@ -235,6 +228,13 @@ const testPages = [
     description: 'The page uses dir="rtl". The button is positioned from the right side of the window (positionStart), the hide button is on its left side, menu items are right aligned and the left and right arrow keys are mirrored.',
     config: `positionStart: 10%`,
     dir: 'rtl'
+  },
+  { content: 'example/content-header-size.njk',
+    title: 'Header Size',
+    title: 'Header Size',
+    filename: 'test-header-size.html',
+    description: 'Testing if the dimensional size (e.g. height and width) of headings effects which headings screen readers will include in lists and header navigation',
+    config: `headings: h1 h2 h3 h4 h5 h6`
   }
 ];
 

@@ -529,7 +529,6 @@
   --skipto-font-family: 'inherit';
   --skipto-font-size: 'inherit';
   --skipto-position-left: '46%';
-  --skipto-position-start: '46%';
 
   --skipto-button-text-color: '#13294b';
   --skipto-button-text-dark-color: '#ffffff';
@@ -601,14 +600,8 @@
 
 .menu-button {
   position: fixed;
-  inset-inline-start: var(--skipto-position-start);
-  z-index: var(--skipto-z-index-1) !important;
-}
-
-/* positionLeft is measured from the left side in both directions */
-.container[data-position="left"] .menu-button {
-  inset-inline-start: auto;
   left: var(--skipto-position-left);
+  z-index: var(--skipto-z-index-1) !important;
 }
 
 .menu-button button.open {
@@ -656,9 +649,7 @@
   background-color: light-dark(var(--skipto-button-background-color), var(--skipto-button-background-dark-color));
   border-style: solid;
   border-width: 1px 1px 1px 1px;
-  border-radius: 0;
-  border-start-end-radius: 6px;
-  border-end-end-radius: 6px;
+  border-radius: 0px 6px 6px 0px;
   border-color: light-dark(var(--skipto-button-background-color), var(--skipto-button-background-dark-color));
   outline: none;
 }
@@ -668,7 +659,7 @@
   padding: 0;
   position: relative;
   top: 0px;
-  inset-inline-start: -2px;
+  left: -2px;
 }
 
 .menu-button button.hide line {
@@ -811,12 +802,12 @@
 }
 
 .menu-button [role="menuitem"] .level {
-  text-align: end;
-  padding-inline-end: 4px;
+  text-align: right;
+  padding-right: 4px;
 }
 
 .menu-button [role="menuitem"] .label {
-  text-align: start;
+  text-align: left;
   margin: 0;
   padding: 0;
   overflow: hidden;
@@ -899,7 +890,7 @@
 .menu-button.popup:hover {
   transform: translateY(0);
   display: block;
-  transition: left 1s ease, right 1s ease;
+  transition: left 1s ease;
   z-index: var(--skipto-z-index-1) !important;
 }
 
@@ -1022,18 +1013,18 @@ dialog .content table {
 dialog .content caption {
   margin: 0;
   padding: 0;
-  padding-inline-start: 0.25em;
-  text-align: start;
+  padding-left: 0.25em;
+  text-align: left;
   font-weight: bold;
 }
 
 dialog .content th {
   margin: 0;
   padding: 0;
-  padding-inline-start: 0.25em;
+  padding-left: 0.25em;
   padding-top: 0.125em;
   padding-bottom: 0.125em;
-  text-align: start;
+  text-align: left;
   font-weight: bold;
   font-size: 11pt;
   border-bottom-width: 1px;
@@ -1048,16 +1039,16 @@ dialog .content td.desc {
   padding-right: 0.25em;
   padding-top: 0.125em;
   padding-bottom: 0.125em;
-  text-align: start;
+  text-align: left;
 }
 
 dialog .content th.shortcut {
-  text-align: start;
+  text-align: left;
   width: 3em;
 }
 
 dialog .content th.desc {
-  text-align: start;
+  text-align: left;
   width: 12em;
 }
 
@@ -1066,8 +1057,8 @@ dialog .content table tr:nth-child(even) {
 }
 
 dialog .buttons {
-  float: inline-end;
-  margin-inline-end: 0.5em;
+  float: right;
+  margin-right: 0.5em;
   margin-bottom: 0.5em;
 }
 
@@ -1176,8 +1167,6 @@ dialog button:hover {
   box-sizing: border-box;
   pointer-events:none;
   z-index: var(--skipto-z-index-highlight);
-  /* positioned with the physical coordinates of the highlighted element */
-  direction: ltr;
 }
 
 #${HIGHLIGHT_ID} .overlay-border {
@@ -1219,7 +1208,7 @@ dialog button:hover {
   margin: 0;
   padding: 2px;
   position: relative;
-  text-align: start;
+  text-align: left;
   font-size: $fontSize;
   font-family: $fontFamily;
   border: var(--skipto-highlight-border-width) solid light-dark($menuBackgroundColor, $menuBackgroundDarkColor);
@@ -1400,15 +1389,7 @@ dialog button:hover {
     updateStyle(containerNode, '--skipto-font-family', config.fontFamily, theme.fontFamily, d.fontFamily);
     updateStyle(containerNode, '--skipto-font-size',   config.fontSize,   theme.fontSize,   d.fontSize);
 
-    // positionLeft is measured from the left side, positionStart from the start side
-    if ((typeof config.positionLeft === 'string') && config.positionLeft) {
-      containerNode.setAttribute('data-position', 'left');
-      containerNode.style.setProperty('--skipto-position-left', config.positionLeft);
-    }
-    else {
-      containerNode.removeAttribute('data-position');
-      updateStyle(containerNode, '--skipto-position-start', config.positionStart, theme.positionLeft, d.positionLeft);
-    }
+    updateStyle(containerNode, '--skipto-position-left',      config.positionLeft,     theme.positionLeft,     d.positionLeft);
 
     updateStyle(containerNode, '--skipto-menu-text-color',            config.menuTextColor,           theme.menuTextColor,           d.menuTextColor);
     updateStyle(containerNode, '--skipto-menu-text-dark-color',       config.menuTextDarkColor,       theme.menuTextDarkColor,       d.menuTextDarkColor);
@@ -1943,8 +1924,6 @@ dialog button:hover {
 
       this.infoElem = document.createElement('div');
       this.infoElem.className = 'overlay-info';
-      // the overlay is left-to-right, the information text keeps its own direction
-      this.infoElem.dir = 'auto';
       this.overlayElem.appendChild(this.infoElem);
 
       this.hiddenElem = document.createElement('div');
@@ -2091,18 +2070,10 @@ dialog button:hover {
         this.infoElem.style.display = 'inline-block';
         this.infoElem.textContent   = info;
 
-        let infoElemOffsetLeft = -1 * (borderWidth + 2 * shadowWidth);
+        const infoElemOffsetLeft = -1 * (borderWidth + 2 * shadowWidth);
         this.infoElem.style.left = infoElemOffsetLeft + 'px';
 
-        let infoElemRect    = this.infoElem.getBoundingClientRect();
-
-        // On right-to-left pages show the information at the right side
-        if (getComputedStyle(this.overlayElem.parentNode).direction === 'rtl') {
-          const overlayRect = this.overlayElem.getBoundingClientRect();
-          infoElemOffsetLeft += (overlayRect.left + overlayRect.right) - (infoElemRect.left + infoElemRect.right);
-          this.infoElem.style.left = infoElemOffsetLeft + 'px';
-          infoElemRect = this.infoElem.getBoundingClientRect();
-        }
+        const infoElemRect    = this.infoElem.getBoundingClientRect();
 
         // Is info displayed above or below the highlighted element
         if (adjRect.top >= infoElemRect.height) {
@@ -4511,32 +4482,16 @@ dialog button:hover {
       }
 
       /*
-       * @method isRTL
-       *
-       * @desc Returns true when the menu button is rendered right-to-left
-       *       (e.g. dir="rtl" on the html or body element of the page)
-       */
-      isRTL() {
-        return getComputedStyle(this.menuButtonNode).direction === 'rtl';
-      }
-
-      /*
        * @method positionHideButton
        *
-       * @desc Sets position of hide button after the open button (to the right,
-       *       or to the left on right-to-left pages) and centers it vertically
+       * @desc Sets position of hide button to right of open button
+       *       and centers it vertically
        */
        positionHideButton() {
           const openRect = this.buttonNode.getBoundingClientRect();
           const hideRect = this.hideButtonNode.getBoundingClientRect();
 
-          let left = openRect.width;
-          if (this.isRTL()) {
-            // the open button is at the right side of the menu button container,
-            // which is as wide as the menu when the menu is open
-            const containerRect = this.menuButtonNode.getBoundingClientRect();
-            left = openRect.left - containerRect.left - hideRect.width;
-          }
+          const left = openRect.width;
           const top  = (openRect.height - hideRect.height) / 2;
 
           this.hideButtonNode.style.left = left + 'px';
@@ -5600,10 +5555,6 @@ dialog button:hover {
         if (event.ctrlKey || event.altKey || event.metaKey) {
           return;
         }
-        // Left and right arrows follow the reading direction of the page
-        if (this.isRTL()) {
-          key = {Left: 'ArrowRight', ArrowLeft: 'ArrowRight', Right: 'ArrowLeft', ArrowRight: 'ArrowLeft'}[key] || key;
-        }
         if (event.shiftKey) {
           if (isPrintableCharacter(key)) {
             this.setFocusByFirstCharacter(tgt, key);
@@ -5798,11 +5749,11 @@ dialog button:hover {
   const debug$1 = new DebugLogging('skiptoContent', false);
   debug$1.flag = false;
 
-  /* @class SkipToContent5113
+  /* @class SkipToContent5112
    *
    */
 
-  class SkipToContent5113 extends HTMLElement {
+  class SkipToContent5112 extends HTMLElement {
 
     constructor() {
       // Always call super first in constructor
@@ -5961,7 +5912,6 @@ dialog button:hover {
         fontFamily: '',
         fontSize: '',
         positionLeft: '',
-        positionStart: '',
         menuTextColor: '',
         menuBackgroundColor: '',
         menuitemFocusTextColor: '',
@@ -6327,7 +6277,7 @@ dialog button:hover {
           if (!isExtensionLoaded) {
             if (!isBookmarkletLoaded) {
               removePageSkipTo();
-              window.customElements.define(BOOKMARKLET_ELEMENT_NAME, SkipToContent5113);
+              window.customElements.define(BOOKMARKLET_ELEMENT_NAME, SkipToContent5112);
               skipToContentElem = document.createElement(BOOKMARKLET_ELEMENT_NAME);
               skipToContentElem.setAttribute('version', skipToContentElem.version);
               skipToContentElem.setAttribute('type', type);
@@ -6343,7 +6293,7 @@ dialog button:hover {
           if (!isExtensionLoaded) {
             removePageSkipTo();
             removeBookmarkletSkipTo();
-            window.customElements.define(EXTENSION_ELEMENT_NAME, SkipToContent5113);
+            window.customElements.define(EXTENSION_ELEMENT_NAME, SkipToContent5112);
             skipToContentElem = document.createElement(EXTENSION_ELEMENT_NAME);
             skipToContentElem.setAttribute('version', skipToContentElem.version);
             skipToContentElem.setAttribute('type', type);
@@ -6356,7 +6306,7 @@ dialog button:hover {
 
         default:
           if (!isPageLoaded && !isBookmarkletLoaded && !isExtensionLoaded) {
-            window.customElements.define(PAGE_SCRIPT_ELEMENT_NAME, SkipToContent5113);
+            window.customElements.define(PAGE_SCRIPT_ELEMENT_NAME, SkipToContent5112);
             skipToContentElem = document.createElement(PAGE_SCRIPT_ELEMENT_NAME);
             skipToContentElem.setAttribute('version', skipToContentElem.version);
             skipToContentElem.setAttribute('type', type);
