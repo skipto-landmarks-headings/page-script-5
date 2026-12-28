@@ -104,9 +104,9 @@ cssStyleTemplate.textContent = `
 .menu-button {
   position: fixed;
   left: var(--skipto-position-left);
+  z-index: var(--skipto-z-index-1) !important;
   max-width: 100%;
   box-sizing: border-box;
-  z-index: var(--skipto-z-index-1) !important;
 }
 
 .menu-button button.open {
@@ -726,9 +726,6 @@ dialog button:hover {
   margin: 0;
   padding: 2px;
   position: relative;
-  width: max-content;
-  box-sizing: border-box;
-  overflow-wrap: anywhere;
   text-align: left;
   font-size: $fontSize;
   font-family: $fontFamily;
@@ -739,6 +736,9 @@ dialog button:hover {
   overflow: hidden;
   text-overflow: ellipsis;
   pointer-events:none;
+  width: max-content;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
 }
 
 #${HIGHLIGHT_ID} .overlay-info.hasInfoTop {

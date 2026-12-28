@@ -601,16 +601,10 @@
 .menu-button {
   position: fixed;
   left: var(--skipto-position-left);
-  max-width: 100%;
-  box-sizing: border-box;
   z-index: var(--skipto-z-index-1) !important;
 }
 
 .menu-button button.open {
-  width: max-content;
-  max-width: calc(var(--skipto-viewport-width, 100vw) - var(--skipto-hide-button-width, 0px));
-  box-sizing: border-box;
-  overflow-wrap: anywhere;
   margin: 0;
   padding: 2px 4px 4px 4px;
   border-width: 0px 2px 2px 2px;
@@ -744,8 +738,7 @@
 }
 
 .menu-button [role="menu"] {
-  min-width: min(16em, var(--skipto-viewport-width, 100vw));
-  box-sizing: border-box;
+  min-width: 16em;
   display: none;
   margin: 0;
   padding: 0.25rem;
@@ -821,13 +814,6 @@
   text-overflow: ellipsis;
 }
 
-@media only screen and (max-width: 588px) {
-  .menu-button [role="menuitem"] .label {
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-}
-
 .menu-button [role="menuitem"] .level:first-letter,
 .menu-button [role="menuitem"] .label:first-letter {
   text-decoration: underline;
@@ -875,7 +861,6 @@
   padding: 3px;
   display: block;
   width: auto;
-  overflow-wrap: anywhere;
   font-weight: bold;
   border-bottom-width: 1px;
   border-bottom-style: solid;
@@ -1223,9 +1208,6 @@ dialog button:hover {
   margin: 0;
   padding: 2px;
   position: relative;
-  width: max-content;
-  box-sizing: border-box;
-  overflow-wrap: anywhere;
   text-align: left;
   font-size: $fontSize;
   font-family: $fontFamily;
@@ -2088,21 +2070,10 @@ dialog button:hover {
         this.infoElem.style.display = 'inline-block';
         this.infoElem.textContent   = info;
 
-        // the information wraps at the width of the window and stays inside it,
-        // so it can be read at small widths and large zoom levels
-        const viewportWidth = document.documentElement.clientWidth;
-        this.infoElem.style.maxWidth = viewportWidth + 'px';
-
-        // margin-left, not left: browsers still count the position before a
-        // relative offset when adding a horizontal scrollbar
-        let infoElemOffsetLeft = -1 * (borderWidth + 2 * shadowWidth);
-        this.infoElem.style.marginLeft = infoElemOffsetLeft + 'px';
+        const infoElemOffsetLeft = -1 * (borderWidth + 2 * shadowWidth);
+        this.infoElem.style.left = infoElemOffsetLeft + 'px';
 
         const infoElemRect    = this.infoElem.getBoundingClientRect();
-        if (infoElemRect.right > viewportWidth) {
-          infoElemOffsetLeft -= Math.min(infoElemRect.right - viewportWidth, infoElemRect.left);
-          this.infoElem.style.marginLeft = infoElemOffsetLeft + 'px';
-        }
 
         // Is info displayed above or below the highlighted element
         if (adjRect.top >= infoElemRect.height) {
@@ -2191,18 +2162,6 @@ dialog button:hover {
       // Element is near top or left side of screen
         adjRect.left = this.offset;
         adjRect.top = this.offset;
-      }
-
-      // a highlight past the viewport adds a horizontal scrollbar
-      const borderSize = borderWidth + shadowWidth;
-      const minLeft  = window.scrollX + borderSize;
-      const maxRight = window.scrollX + document.documentElement.clientWidth - borderSize;
-      if (adjRect.left < minLeft) {
-        adjRect.width -= minLeft - adjRect.left;
-        adjRect.left = minLeft;
-      }
-      if ((adjRect.left + adjRect.width) > maxRight) {
-        adjRect.width = maxRight - adjRect.left;
       }
 
       return adjRect;
@@ -4448,7 +4407,7 @@ dialog button:hover {
         this.hideButtonNode.addEventListener('click', this.handleHideButtonClick.bind(this));
 
         addEventListener("resize", () => {
-          this.keepInViewport();
+          this.positionHideButton();
         });
 
         // Create menu container
@@ -4538,37 +4497,6 @@ dialog button:hover {
           this.hideButtonNode.style.left = left + 'px';
           this.hideButtonNode.style.top  = top + 'px';
        }
-
-      /*
-       * @method keepInViewport
-       *
-       * @desc Shifts the menu button so the button, the hide button and the
-       *       open menu stay inside the viewport; translate leaves the configured
-       *       position and the popup transform untouched
-       */
-      keepInViewport() {
-        const viewportWidth = document.documentElement.clientWidth;
-        const hideWidth = this.hideButtonNode.getBoundingClientRect().width;
-        this.containerNode.style.setProperty('--skipto-viewport-width', viewportWidth + 'px');
-        this.containerNode.style.setProperty('--skipto-hide-button-width', hideWidth + 'px');
-        this.positionHideButton();
-
-        this.menuButtonNode.style.translate = '';
-        const menuButtonRect = this.menuButtonNode.getBoundingClientRect();
-        const hideRect = this.hideButtonNode.getBoundingClientRect();
-        const leftEdge  = hideRect.width ? Math.min(menuButtonRect.left, hideRect.left) : menuButtonRect.left;
-        const rightEdge = hideRect.width ? Math.max(menuButtonRect.right, hideRect.right) : menuButtonRect.right;
-        let shift = 0;
-        if (rightEdge > viewportWidth) {
-          shift = viewportWidth - rightEdge;
-        }
-        if ((leftEdge + shift) < 0) {
-          shift = -leftEdge;
-        }
-        if (shift) {
-          this.menuButtonNode.style.translate = shift + 'px 0';
-        }
-      }
 
       /*
        * @method setFocusToButton
@@ -5158,7 +5086,16 @@ dialog button:hover {
         this.headingGroupNode.style.maxHeight = h + 'px';
         this.renderMenu(this.config, this.skipToId);
         this.menuNode.style.display = 'block';
-        this.keepInViewport();
+
+        // make sure menu is on screen and not clipped in the right edge of the window
+        const buttonRect = this.buttonNode.getBoundingClientRect();
+        const menuRect = this.menuNode.getBoundingClientRect();
+        const diff = window.innerWidth - buttonRect.left - menuRect.width;
+        if (diff < 0) {
+          if (window.innerWidth < menuRect.width) {
+            this.menuNode.style.left = '0px';
+          }
+        }
 
         this.menuNode.removeAttribute('aria-busy');
         this.buttonNode.setAttribute('aria-expanded', 'true');
@@ -5180,7 +5117,6 @@ dialog button:hover {
         if (this.isOpen()) {
           this.buttonNode.setAttribute('aria-expanded', 'false');
           this.menuNode.style.display = 'none';
-          this.keepInViewport();
           this.highlightElement.removeHighlight();
           this.buttonNode.classList.remove('menu');
           if (moveFocusToButton) {
@@ -5411,11 +5347,11 @@ dialog button:hover {
       }
 
       handleButtonFocus() {
-        this.keepInViewport();
+        this.positionHideButton();
       }
 
       handleButtonBlur() {
-        this.keepInViewport();
+        this.positionHideButton();
       }
 
       handleHideButtonClick(event) {
@@ -5813,11 +5749,11 @@ dialog button:hover {
   const debug$1 = new DebugLogging('skiptoContent', false);
   debug$1.flag = false;
 
-  /* @class SkipToContent5113
+  /* @class SkipToContent5112
    *
    */
 
-  class SkipToContent5113 extends HTMLElement {
+  class SkipToContent5112 extends HTMLElement {
 
     constructor() {
       // Always call super first in constructor
@@ -6341,7 +6277,7 @@ dialog button:hover {
           if (!isExtensionLoaded) {
             if (!isBookmarkletLoaded) {
               removePageSkipTo();
-              window.customElements.define(BOOKMARKLET_ELEMENT_NAME, SkipToContent5113);
+              window.customElements.define(BOOKMARKLET_ELEMENT_NAME, SkipToContent5112);
               skipToContentElem = document.createElement(BOOKMARKLET_ELEMENT_NAME);
               skipToContentElem.setAttribute('version', skipToContentElem.version);
               skipToContentElem.setAttribute('type', type);
@@ -6357,7 +6293,7 @@ dialog button:hover {
           if (!isExtensionLoaded) {
             removePageSkipTo();
             removeBookmarkletSkipTo();
-            window.customElements.define(EXTENSION_ELEMENT_NAME, SkipToContent5113);
+            window.customElements.define(EXTENSION_ELEMENT_NAME, SkipToContent5112);
             skipToContentElem = document.createElement(EXTENSION_ELEMENT_NAME);
             skipToContentElem.setAttribute('version', skipToContentElem.version);
             skipToContentElem.setAttribute('type', type);
@@ -6370,7 +6306,7 @@ dialog button:hover {
 
         default:
           if (!isPageLoaded && !isBookmarkletLoaded && !isExtensionLoaded) {
-            window.customElements.define(PAGE_SCRIPT_ELEMENT_NAME, SkipToContent5113);
+            window.customElements.define(PAGE_SCRIPT_ELEMENT_NAME, SkipToContent5112);
             skipToContentElem = document.createElement(PAGE_SCRIPT_ELEMENT_NAME);
             skipToContentElem.setAttribute('version', skipToContentElem.version);
             skipToContentElem.setAttribute('type', type);
