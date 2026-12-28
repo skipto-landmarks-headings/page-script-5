@@ -185,6 +185,7 @@ export default class SkipToContent5113 extends HTMLElement {
       fontFamily: '',
       fontSize: '',
       positionLeft: '',
+      positionStart: '',
       menuTextColor: '',
       menuBackgroundColor: '',
       menuitemFocusTextColor: '',

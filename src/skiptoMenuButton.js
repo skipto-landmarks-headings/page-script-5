@@ -464,16 +464,32 @@ export default class SkiptoMenuButton {
     }
 
     /*
+     * @method isRTL
+     *
+     * @desc Returns true when the menu button is rendered right-to-left
+     *       (e.g. dir="rtl" on the html or body element of the page)
+     */
+    isRTL() {
+      return getComputedStyle(this.menuButtonNode).direction === 'rtl';
+    }
+
+    /*
      * @method positionHideButton
      *
-     * @desc Sets position of hide button to right of open button
-     *       and centers it vertically
+     * @desc Sets position of hide button after the open button (to the right,
+     *       or to the left on right-to-left pages) and centers it vertically
      */
      positionHideButton() {
         const openRect = this.buttonNode.getBoundingClientRect();
         const hideRect = this.hideButtonNode.getBoundingClientRect();
 
-        const left = openRect.width;
+        let left = openRect.width;
+        if (this.isRTL()) {
+          // the open button is at the right side of the menu button container,
+          // which is as wide as the menu when the menu is open
+          const containerRect = this.menuButtonNode.getBoundingClientRect();
+          left = openRect.left - containerRect.left - hideRect.width;
+        }
         const top  = (openRect.height - hideRect.height) / 2;
 
         this.hideButtonNode.style.left = left + 'px';
@@ -1543,6 +1559,10 @@ export default class SkiptoMenuButton {
       }
       if (event.ctrlKey || event.altKey || event.metaKey) {
         return;
+      }
+      // Left and right arrows follow the reading direction of the page
+      if (this.isRTL()) {
+        key = {Left: 'ArrowRight', ArrowLeft: 'ArrowRight', Right: 'ArrowLeft', ArrowRight: 'ArrowLeft'}[key] || key;
       }
       if (event.shiftKey) {
         if (isPrintableCharacter(key)) {
