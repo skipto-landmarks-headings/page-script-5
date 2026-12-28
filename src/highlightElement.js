@@ -184,23 +184,19 @@ export default class HighlightElement {
 
     this.overlayElem.style.display = 'block';
 
+    // on right-to-left pages the information is shown at the right side
+    this.overlayElem.style.textAlign =
+      getComputedStyle(this.overlayElem.parentNode).direction === 'rtl' ? 'right' : '';
+
     if (info) {
 
       this.infoElem.style.display = 'inline-block';
       this.infoElem.textContent   = info;
 
-      let infoElemOffsetLeft = -1 * (borderWidth + 2 * shadowWidth);
+      const infoElemOffsetLeft = -1 * (borderWidth + 2 * shadowWidth);
       this.infoElem.style.left = infoElemOffsetLeft + 'px';
 
-      let infoElemRect    = this.infoElem.getBoundingClientRect();
-
-      // On right-to-left pages show the information at the right side
-      if (getComputedStyle(this.overlayElem.parentNode).direction === 'rtl') {
-        const overlayRect = this.overlayElem.getBoundingClientRect();
-        infoElemOffsetLeft += (overlayRect.left + overlayRect.right) - (infoElemRect.left + infoElemRect.right);
-        this.infoElem.style.left = infoElemOffsetLeft + 'px';
-        infoElemRect = this.infoElem.getBoundingClientRect();
-      }
+      const infoElemRect    = this.infoElem.getBoundingClientRect();
 
       // Is info displayed above or below the highlighted element
       if (adjRect.top >= infoElemRect.height) {
