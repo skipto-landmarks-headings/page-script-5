@@ -1680,10 +1680,10 @@ dialog button:hover {
     const divPrivacyElem = createElem('div', config.aboutPrivacy, 'privacy');
     contentElem.appendChild(divPrivacyElem);
 
-    const divHappyElem = createElem('div', config.aboutHappy, 'happy');
+    const divHappyElem = createElem('div', config.happySkipping, 'happy');
     contentElem.appendChild(divHappyElem);
 
-    const divVersionElem = createElem('div', config.aboutVersion.replace('%v', VERSION), 'version');
+    const divVersionElem = createElem('div', config.aboutVersion, 'version');
     contentElem.appendChild(divVersionElem);
 
     const divCopyrightElem = createElem('div', config.aboutCopyright, 'copyright');
@@ -1962,7 +1962,7 @@ dialog button:hover {
                               'Region is hidden';
 
       this.msgElementIsHidden = typeof config.msgElementIsHidden === 'string' ?
-                              config.msgElementIsHidden :
+                              config.msgElemenIsHidden :
                               'Element is hidden';
 
       [this.borderWidth, this.shadowWidth, this.offset, this.fontSize] = getHighlightInfo(config.highlightBorderSize);
@@ -5749,11 +5749,11 @@ dialog button:hover {
   const debug$1 = new DebugLogging('skiptoContent', false);
   debug$1.flag = false;
 
-  /* @class SkipToContent5113
+  /* @class SkipToContent5112
    *
    */
 
-  class SkipToContent5113 extends HTMLElement {
+  class SkipToContent5112 extends HTMLElement {
 
     constructor() {
       // Always call super first in constructor
@@ -5822,7 +5822,7 @@ dialog button:hover {
         aboutSupported: 'true',
         aboutInfoLabel: `About SkipTo.js`,
         aboutHappy: `Happy Skipping!`,
-        aboutVersion: 'Version %v', // %v is replaced by the version number
+        aboutVersion: `Version ${VERSION}`,
         aboutCopyright: 'BSD License, Copyright 2021-2026',
         aboutDescLabel: 'Purpose',
         aboutDesc: 'SkipTo.js is a free and open source utility to support the WCAG 2.4.1 Bypass Block requirement.  ',
@@ -5858,7 +5858,7 @@ dialog button:hover {
 
         // Messages for navigation
 
-        msgElementIsHidden: 'Element is hidden',
+        msgElementHidden: 'Element is hidden',
         msgMessageLabel: 'SkipTo.js Message',
 
         msgNoMoreRegions: 'No more regions',
@@ -6277,7 +6277,7 @@ dialog button:hover {
           if (!isExtensionLoaded) {
             if (!isBookmarkletLoaded) {
               removePageSkipTo();
-              window.customElements.define(BOOKMARKLET_ELEMENT_NAME, SkipToContent5113);
+              window.customElements.define(BOOKMARKLET_ELEMENT_NAME, SkipToContent5112);
               skipToContentElem = document.createElement(BOOKMARKLET_ELEMENT_NAME);
               skipToContentElem.setAttribute('version', skipToContentElem.version);
               skipToContentElem.setAttribute('type', type);
@@ -6293,7 +6293,7 @@ dialog button:hover {
           if (!isExtensionLoaded) {
             removePageSkipTo();
             removeBookmarkletSkipTo();
-            window.customElements.define(EXTENSION_ELEMENT_NAME, SkipToContent5113);
+            window.customElements.define(EXTENSION_ELEMENT_NAME, SkipToContent5112);
             skipToContentElem = document.createElement(EXTENSION_ELEMENT_NAME);
             skipToContentElem.setAttribute('version', skipToContentElem.version);
             skipToContentElem.setAttribute('type', type);
@@ -6306,7 +6306,7 @@ dialog button:hover {
 
         default:
           if (!isPageLoaded && !isBookmarkletLoaded && !isExtensionLoaded) {
-            window.customElements.define(PAGE_SCRIPT_ELEMENT_NAME, SkipToContent5113);
+            window.customElements.define(PAGE_SCRIPT_ELEMENT_NAME, SkipToContent5112);
             skipToContentElem = document.createElement(PAGE_SCRIPT_ELEMENT_NAME);
             skipToContentElem.setAttribute('version', skipToContentElem.version);
             skipToContentElem.setAttribute('type', type);
