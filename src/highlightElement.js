@@ -202,6 +202,10 @@ export default class HighlightElement {
         infoElemOffsetLeft -= Math.min(infoElemRect.right - viewportWidth, infoElemRect.left);
         this.infoElem.style.marginLeft = infoElemOffsetLeft + 'px';
       }
+      else if (infoElemRect.left < 0) {
+        infoElemOffsetLeft -= infoElemRect.left;
+        this.infoElem.style.marginLeft = infoElemOffsetLeft + 'px';
+      }
 
       // Is info displayed above or below the highlighted element
       if (adjRect.top >= infoElemRect.height) {
