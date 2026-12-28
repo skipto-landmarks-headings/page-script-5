@@ -13,38 +13,37 @@
     "type": "git",
     "url": "https://github.com/skipto-landmarks-headings/page-script-5"
   },
-  "licenses": [
-    {
-      "type": "BSD",
-      "url": "https://github.com/skipto-landmarks-headings/page-script-5/blob/main/LICENSE.md"
-    }
-  ],
   "engines": {
     "node": ">=6"
   },
   "devDependencies": {
-    "gulp-sass": "^5.1.0",
-    "sass": "^1.71.1"
-  },
-  "readmeFilename": "README.md",
-  "gitHead": "641457dfeea57fbedfba5ba2a65ce0c33ac411b7",
-  "main": "Gruntfile.js",
-  "directories": {
-    "example": "example"
-  },
-  "scripts": {
-    "test": "grunt test"
-  },
-  "license": "BSD",
-  "dependencies": {
     "eslint": "^8.24.0",
     "gulp": "^5.0.0",
     "gulp-concat": "^2.6.1",
     "gulp-eslint": "^6.0.0",
     "gulp-install": "^1.1.0",
     "gulp-minify": "^3.0.0",
+    "gulp-sass": "^5.1.0",
     "nunjucks": "^3.2.4",
     "rollup": "^2.79.1",
+    "sass": "^1.71.1",
     "stream": "^0.0.2"
-  }
+  },
+  "main": "docs/dist/skipto.min.js",
+  "exports": {
+    ".": "./docs/dist/skipto.min.js",
+    "./skipto.js": "./docs/dist/skipto.js",
+    "./skipto.min.js": "./docs/dist/skipto.min.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "docs/dist/skipto.js",
+    "docs/dist/skipto.min.js",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "gulp",
+    "lint": "gulp linting"
+  },
+  "license": "BSD-3-Clause"
 }
