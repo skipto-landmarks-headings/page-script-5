@@ -227,6 +227,13 @@ const testPages = [
     filename: 'test-header-size.html',
     description: 'Testing if the dimensional size (e.g. height and width) of headings effects which headings screen readers will include in lists and header navigation',
     config: `headings: h1 h2 h3 h4 h5 h6`
+  },
+  { content: 'example/content-test.njk',
+    link: 'Viewport Edge',
+    title: 'Button and menu near the viewport edge',
+    filename: 'test-viewport-edge.html',
+    description: 'The button is positioned near the right edge and has a long label. The button, the menu and the highlight must stay inside the window at any width, including small screens (e.g. 320px), without adding a horizontal scrollbar.',
+    config: `positionLeft: 85%; buttonLabel: Skip to the main content of this page`
   }
 ];
 

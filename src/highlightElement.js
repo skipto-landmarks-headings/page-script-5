@@ -187,10 +187,25 @@ export default class HighlightElement {
       this.infoElem.style.display = 'inline-block';
       this.infoElem.textContent   = info;
 
-      const infoElemOffsetLeft = -1 * (borderWidth + 2 * shadowWidth);
-      this.infoElem.style.left = infoElemOffsetLeft + 'px';
+      // the information wraps at the width of the window and stays inside it,
+      // so it can be read at small widths and large zoom levels
+      const viewportWidth = document.documentElement.clientWidth;
+      this.infoElem.style.maxWidth = viewportWidth + 'px';
+
+      // margin-left, not left: browsers still count the position before a
+      // relative offset when adding a horizontal scrollbar
+      let infoElemOffsetLeft = -1 * (borderWidth + 2 * shadowWidth);
+      this.infoElem.style.marginLeft = infoElemOffsetLeft + 'px';
 
       const infoElemRect    = this.infoElem.getBoundingClientRect();
+      if (infoElemRect.right > viewportWidth) {
+        infoElemOffsetLeft -= Math.min(infoElemRect.right - viewportWidth, infoElemRect.left);
+        this.infoElem.style.marginLeft = infoElemOffsetLeft + 'px';
+      }
+      else if (infoElemRect.left < 0) {
+        infoElemOffsetLeft -= infoElemRect.left;
+        this.infoElem.style.marginLeft = infoElemOffsetLeft + 'px';
+      }
 
       // Is info displayed above or below the highlighted element
       if (adjRect.top >= infoElemRect.height) {
@@ -279,6 +294,18 @@ export default class HighlightElement {
     // Element is near top or left side of screen
       adjRect.left = this.offset;
       adjRect.top = this.offset;
+    }
+
+    // a highlight past the viewport adds a horizontal scrollbar
+    const borderSize = borderWidth + shadowWidth;
+    const minLeft  = window.scrollX + borderSize;
+    const maxRight = window.scrollX + document.documentElement.clientWidth - borderSize;
+    if (adjRect.left < minLeft) {
+      adjRect.width -= minLeft - adjRect.left;
+      adjRect.left = minLeft;
+    }
+    if ((adjRect.left + adjRect.width) > maxRight) {
+      adjRect.width = maxRight - adjRect.left;
     }
 
     return adjRect;

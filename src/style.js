@@ -105,9 +105,15 @@ cssStyleTemplate.textContent = `
   position: fixed;
   left: var(--skipto-position-left);
   z-index: var(--skipto-z-index-1) !important;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .menu-button button.open {
+  width: max-content;
+  max-width: calc(var(--skipto-viewport-width, 100vw) - var(--skipto-hide-button-width, 0px));
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
   margin: 0;
   padding: 2px 4px 4px 4px;
   border-width: 0px 2px 2px 2px;
@@ -241,7 +247,8 @@ cssStyleTemplate.textContent = `
 }
 
 .menu-button [role="menu"] {
-  min-width: 16em;
+  min-width: min(16em, var(--skipto-viewport-width, 100vw));
+  box-sizing: border-box;
   display: none;
   margin: 0;
   padding: 0.25rem;
@@ -317,6 +324,13 @@ cssStyleTemplate.textContent = `
   text-overflow: ellipsis;
 }
 
+@media only screen and (max-width: 588px) {
+  .menu-button [role="menuitem"] .label {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
 .menu-button [role="menuitem"] .level:first-letter,
 .menu-button [role="menuitem"] .label:first-letter {
   text-decoration: underline;
@@ -364,6 +378,7 @@ cssStyleTemplate.textContent = `
   padding: 3px;
   display: block;
   width: auto;
+  overflow-wrap: anywhere;
   font-weight: bold;
   border-bottom-width: 1px;
   border-bottom-style: solid;
@@ -721,6 +736,9 @@ dialog button:hover {
   overflow: hidden;
   text-overflow: ellipsis;
   pointer-events:none;
+  width: max-content;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
 }
 
 #${HIGHLIGHT_ID} .overlay-info.hasInfoTop {
